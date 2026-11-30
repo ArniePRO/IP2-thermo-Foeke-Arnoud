@@ -772,28 +772,6 @@ Plot hieronder het aantal botsingen als functie van de tijd.
 ```python
 ### YOUR CODE HERE ###
 # Het bepalen of er een botsing plaats vindt
-def collide_detection(self, other):
-    dx = self.r[0] - other.r[0]
-    dy = self.r[1] - other.r[1]
-    rr = self.R + other.R
-    return  dx**2+dy**2 < rr**2 
-        
-def particle_collision(p1: ParticleClass, p2: ParticleClass):
-    """ past snelheden aan uitgaande van overlap """
-    m1, m2 = p1.m, p2.m
-    delta_r = p1.r - p2.r
-    delta_v = p1.v - p2.v
-    dot_product = np.dot(delta_r, delta_v)
-    
-    # Als deeltjes van elkaar weg bewegen dan geen botsing
-    if dot_product >= 0: # '='-teken voorkomt ook problemen als delta_r == \vec{0}
-        return
-    
-    distance_squared = np.dot(delta_r, delta_r) 
-    # Botsing oplossen volgens elastische botsing in 2D
-    p1.v -= 2 * m2 / (m1 + m2) * dot_product / distance_squared * delta_r
-    p2.v += 2 * m1 / (m1 + m2) * dot_product / distance_squared * delta_r
-
 def handle_collisions(particles):
     ### YOUR CODE HERE ###
     aantal = 0
@@ -807,51 +785,28 @@ def handle_collisions(particles):
                 aantal = aantal + 1
     return aantal
 
+botsingen = np.array([])
+bots = np.array([])
 for i in range(400):
     ### YOUR CODE HERE ###
     
     for p in particles:        
         p.update_position()    # Update positie        
         p.boxcollision()         # Wandbotsing werkt per deeltje
-        
+
+    aantal = handle_collisions(particles)
     handle_collisions(particles)
+    botsingen = np.append(botsingen, aantal)
+    for i in range(400):
+        bots = np.append(bots, np.sum(botsingen[:i]))
 
-botsingen = []
+Tijd = np.linspace(1,400,400)
 
-
-# alle deeltjes als rode punten
-dots, = ax.plot([], [], 'ro', ms=18)
-
-# de twee deeltjes extra benadrukken
-heavy_dot, = ax.plot([], [], 'ko', ms=20)   # zwaar
-light_dot, = ax.plot([], [], 'bo', ms=18)   # tweede (blauw)
-
-def init():
-    dots.set_data([], [])
-    heavy_dot.set_data([], [])
-    light_dot.set_data([], [])
-    heavy_path.set_data([], [])
-    light_path.set_data([], [])
-    return dots, heavy_dot, light_dot, heavy_path, light_path
-
-def update(frame):
-    counter = 0
-
-    for p in particles:
-        p.update_position()
-        p.boxcollision()
-
-    handle_collisions(particles)
-
-    botsingen.append(counter)
-
-
-    # ---- update alle deeltjes ----
-    xs = [p.r[0] for p in particles]
-    ys = [p.r[1] for p in particles]
-    dots.set_data(xs, ys)
-
-    return dots, heavy_dot, light_dot
+plt.figure()
+plt.plot(Tijd,bots)
+plt.xlabel('Tijd')
+plt.ylabel('Botsingen')
+plt.show()
 ```
 
 ```{warning} 🌶 Let op!
