@@ -797,8 +797,8 @@ for i in range(400):
     aantal = handle_collisions(particles)
     handle_collisions(particles)
     botsingen = np.append(botsingen, aantal)
-    for i in range(400):
-        bots = np.append(bots, np.sum(botsingen[:i]))
+for i in range(400):
+    bots = np.append(bots, np.sum(botsingen[:i]))
 
 Tijd = np.linspace(1,400,400)
 
