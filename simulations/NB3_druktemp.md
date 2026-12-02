@@ -116,7 +116,7 @@ def create_particles(particles):
         vx = np.random.uniform(-V_0, V_0)
         vy = np.random.choice([-1, 1]) * np.sqrt(V_0**2 - vx**2)        
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
-        particles.append(ParticleClass(m=1.0*4.81e-26, v=[vx, vy], r=pos, R=RADIUS)) # massa is aangepast om een gemiddeld luchtmolecuul voor te stellen
+        particles.append(ParticleClass(m=1.0, v=[vx, vy], r=pos, R=RADIUS)) 
 
 # note dat deze handle_collisions functie anders is dan we gedaan in brownian motion
 # controleer zelf welke van de twee functies sneller is (wat, zoals gezegd, sterk afhangt van het aantal deeltjes!)
@@ -225,15 +225,13 @@ def temperature(particles) -> float:
     temp = 0.0 
     k = 1.380649e-23   #J/K
     f = 2
-    kinetisch = np.array([])  #J
+    kinetisch = np.array([])  
     n = len(particles)
-    if n == 0:
-        return 0.0
     for part in particles:
         kinetisch = np.append(kinetisch, part.kin_energy)
         
-    return 2*np.sum(kinetisch)/(f*k*n)
-print(temperature(particles),'K')
+    return np.sum(kinetisch)/(f*k*n)
+print(temperature(particles))
 ```
 
 <!-- #region tags=[] -->
@@ -246,7 +244,6 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 
 ```python tags=["NB3_check_const_temp"]
 # ruimte voor uitwerking
-
 particles = []
 temperatures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
@@ -262,7 +259,8 @@ plt.figure()
 plt.xlabel('Time (s)')
 plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
-plt.plot(times*DT,temperatures)
+temperatures = 1.66e-27 * 28 * 422.1**2 * temperatures   # massa u, massa getal N_2, snelheid in m/s
+plt.plot(times*DT*36e-10/422.1,temperatures)
 plt.show()
 ```
 
