@@ -251,8 +251,6 @@ times = np.linspace(1, 100, 100)
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
-    # vastleggen van temperatuur per tijdstap
-    take_time_step(particles)
     temperatures[i] = temperature(particles)
 
 plt.figure()
@@ -260,7 +258,7 @@ plt.xlabel('Time (s)')
 plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
 temperatures = 1.66e-27 * 28 * 422.1**2 * temperatures   # massa u, massa getal N_2, snelheid in m/s
-times = times*DT*36e-10/422.1
+times = times*DT*0.16e-9/(422.1*0.3*0.1)
 plt.plot(times,temperatures, 'k')
 plt.show()
 ```
@@ -346,9 +344,6 @@ Maak nu een simulatie waarin je de druk als functie van de tijd toont gedurende 
 
 Je zal zien dat deze grafiek niet een mooie vlakke vorm zal hebben.
 Wat zou je als verklaring hiervoor geven?
-
-
-**Antwoord:** Dit is omdat de impuls wordt behouden en er dus geen $\Delta p$ is en dus blijf de druk nul
 ```
 
 
@@ -356,10 +351,15 @@ Wat zou je als verklaring hiervoor geven?
 
 ```python tags=["NB3_plot_pres"]
 particles = []
-pressures = np.zeros(100, dtype=float)
+pressures = np.array([], dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    pressures = np.append(pressures, pressure)
+
 
 plt.figure()
 plt.xlabel('Time [step]')
@@ -368,7 +368,7 @@ plt.ylabel('Pressure [a.u.]')
 plt.plot(times, pressures, '-r')
 
 plt.show()
-
+# Antwoord ex 4: de druk is nul behalve bij een botsing met de wand, hier is namelijk impuls verandereing aangezien de wand niet kan bewegen en dus veranderdt de impuls van het deeltje
 ```
 
 <!-- #region tags=[] -->
@@ -390,12 +390,17 @@ Zet je initiële waarden weer terug.
 ```python tags=[]
 particles = []
 #N = 400
-#BOX_SIZE_0 = 100
+#BOX_SIZE_0 = 10*np.sqrt(10)
 create_particles(particles)
 
-pressures = np.zeros(100, dtype=float)
+pressures = np.array([], dtype=float)
 times = np.linspace(1, 100, 100)
 
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    #handle_walls(particles)
+    pressures = np.append(pressures, pressure)
 
 
 plt.figure()
@@ -444,14 +449,24 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 ```python
 particles = []
 N_steps = 500 
-pressures = np.zeros(N_steps, dtype=float)
+pressures = np.array([], dtype=float)
 
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(500):
+    take_time_step(particles)
+    pressures = np.append(pressures, pressure)
 
-### YOUR CODE HERE ###
 
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure (bar)')
+pressures = pressures# * (1.66e-27 * 28 * 422.1**2 * RADIUS * BOX_SIZE_0 / (0.16e-8 * 1.6e-9 * 1.6e-9))/1e5
+plt.plot(times, pressures, '-r')
+
+plt.show()
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
@@ -462,7 +477,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Dit komt omdat we de druk niet in SI-eenheden hadden gedefineert, als dit wel wordt gedaan komt de waarde veel beter overeen met 10 bar. Ook is de formule voor 2 dimenties minder betrouwbaar dus hebben we de formule voor 3 dimenties toegepast.
 ```
 
 
@@ -474,7 +489,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Exponentieel staat voor de continue afname van druk na een impuls verandering, gemiddelde staat voor dat de druk als gemiddeld impulsverandering wordt weergegeven.
 ```
 
 
@@ -504,7 +519,8 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+P_test = (1.66e-27*28*N/(1.6e-9*1.6e-9))*((422.1**2)/2)/1e5
+print(P_test, 'bar')
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -550,9 +566,5 @@ Je ziet dat de druk een statistisch bepaalde grootheid is die met de tijd variee
 ```python
 
 
-
-```
-
-```python
 
 ```
