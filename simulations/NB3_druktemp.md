@@ -230,7 +230,7 @@ def temperature(particles) -> float:
     for part in particles:
         kinetisch = np.append(kinetisch, part.kin_energy)
         
-    return np.sum(kinetisch)/(f*k*n)
+    return np.sum(2*kinetisch)/(f*k*n)
 print(temperature(particles))
 ```
 
@@ -260,7 +260,8 @@ plt.xlabel('Time (s)')
 plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
 temperatures = 1.66e-27 * 28 * 422.1**2 * temperatures   # massa u, massa getal N_2, snelheid in m/s
-plt.plot(times*DT*36e-10/422.1,temperatures)
+times = times*DT*36e-10/422.1
+plt.plot(times,temperatures, 'k')
 plt.show()
 ```
 
@@ -388,8 +389,8 @@ Zet je initiële waarden weer terug.
 
 ```python tags=[]
 particles = []
-N = 400
-BOX_SIZE_0 = 100
+#N = 400
+#BOX_SIZE_0 = 100
 create_particles(particles)
 
 pressures = np.zeros(100, dtype=float)
