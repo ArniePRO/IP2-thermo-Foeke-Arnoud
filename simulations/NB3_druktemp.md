@@ -345,6 +345,9 @@ Maak nu een simulatie waarin je de druk als functie van de tijd toont gedurende 
 
 Je zal zien dat deze grafiek niet een mooie vlakke vorm zal hebben.
 Wat zou je als verklaring hiervoor geven?
+
+
+**Antwoord:** Dit is omdat de impuls wordt behouden en er dus geen $\Delta p$ is en dus blijf de druk nul
 ```
 
 
@@ -384,8 +387,21 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+particles = []
+N = 400
+BOX_SIZE_0 = 100
+create_particles(particles)
 
+pressures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.show()
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
