@@ -90,7 +90,7 @@ In de python cell hieronder staan enkele waarden gegeven. Het aantal deeltjes $N
 ```
 
 ```{solution} ex-recap-3
-### YOUR CODE HERE ###
+Radius luchtdeeltje is 0.19 nm
 ```
 
 ```{exercise} DT
