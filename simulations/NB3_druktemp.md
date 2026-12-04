@@ -507,8 +507,8 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-P_test = 1.66e-27*28*40*422.1**2/(2*(1.6e-8)**2)
-print(P_test)
+P_test = 1.66e-27*28*40*422.1**2/(2*(1.6e-9)**2)
+print(P_test/1e5)
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
