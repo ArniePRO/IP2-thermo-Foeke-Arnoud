@@ -255,7 +255,7 @@ plt.xlabel('Time (s)')
 plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
 temperatures = temperatures*28*1.66e-27*422.1**2
-times = times*DT*0.16e-9/(422.1*0.3)
+times = times*DT*0.16e-9/(422.1*0.3*0.1)
 plt.plot(times,temperatures,'k.')
 plt.show()
 ```
@@ -399,8 +399,6 @@ plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
 plt.plot(times, pressures, '-r')
 plt.show()
-
-
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -451,9 +449,10 @@ for i in range(500):
     # vastleggen van druk per tijdstap
     pressures = np.append(pressures,pressure)
 
+pressures = (pressures*1.66e-27*28*422.1/(1.6e-8*(0.1*0.16e-8)/422.1))/1e5
 plt.figure()
 plt.xlabel('Time [step]')
-plt.ylabel('Pressure [a.u.]')
+plt.ylabel('Pressure [bar]')
 plt.plot(times, pressures, '-r')
 plt.show()
 ```
@@ -466,7 +465,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Dit komt omdat we de druk hebben gedefiniëerd als $\frac{N}{m}$ terwijl de druk in de fietsband natuurlijk in 3d is dus $\frac{N}{m^2}$. Als je hypotetisch een diepte neemt van 1 nanometer en dus de box 3d maakt, zie je dat er wel 10 bar uitkomt.
 ```
 
 
@@ -478,7 +477,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Dat er exponentieel in de naam zit is wel logisch, want je ziet de pieken steeds exponentieel omhoog en omlaag schieten.
 ```
 
 
@@ -508,7 +507,8 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+P_test = 1.66e-27*28*40*422.1**2/(2*(1.6e-8)**2)
+print(P_test)
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
