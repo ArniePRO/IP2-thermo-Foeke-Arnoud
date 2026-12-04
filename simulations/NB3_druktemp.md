@@ -255,7 +255,7 @@ plt.xlabel('Time (s)')
 plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
 temperatures = temperatures*28*1.66e-27*422.1**2
-times = times*DT*36e-10/422.1
+times = times*DT*0.16e-9/(422.1*0.3)
 plt.plot(times,temperatures,'k.')
 plt.show()
 ```
@@ -331,7 +331,6 @@ def handle_walls(particles):
         left_right_collision(p)
         top_down_collision(p)
     pressure = (impulse_outward) / (4 * BOX_SIZE_0 * DT)  # omtrek volume is oppervlak (2D sim)
-
 ```
 
 <!-- #region tags=[] -->
@@ -348,19 +347,22 @@ Wat zou je als verklaring hiervoor geven?
 
 ```python tags=["NB3_plot_pres"]
 particles = []
-pressures = np.zeros(100, dtype=float)
+pressures = np.array([], dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # vastleggen van druk per tijdstap
+    pressures = np.append(pressures,pressure)
 
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
-
 plt.plot(times, pressures, '-r')
-
 plt.show()
 
+#Antwoord 4: De druk is 0 tenzij er toevallig een botsing is met de wand. Je krijgt dus een vlakke lijn op 0 met scherpe pieken.
 ```
 
 <!-- #region tags=[] -->
@@ -380,7 +382,24 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+particles = []
+#BOX_SIZE_0 = 10*np.sqrt(10)
+#N = 400
+pressures = np.array([], dtype=float)
+times = np.linspace(1, 100, 100)
+
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # vastleggen van druk per tijdstap
+    pressures = np.append(pressures,pressure)
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.show()
+
 
 ```
 
@@ -423,14 +442,20 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 ```python
 particles = []
 N_steps = 500 
-pressures = np.zeros(N_steps, dtype=float)
-
+pressures = np.array([], dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(500):
+    take_time_step(particles)
+    # vastleggen van druk per tijdstap
+    pressures = np.append(pressures,pressure)
 
-### YOUR CODE HERE ###
-
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.show()
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
