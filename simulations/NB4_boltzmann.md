@@ -160,12 +160,13 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 ```
 
 ```python tags=["NB4_uniform_particles"]
-# jouw antwoord
-
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vy = V_0       
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[0, vy], r=pos, R=RADIUS))
 ```
 
 
@@ -175,12 +176,25 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```
 
 ```python tags=["NB4_numsteps"]
-# Jouw antwoord
+E_kx = []
+E_ky = []
+particles = []
+create_uniform_particles(particles)
+num_steps = int(2 * BOX_SIZE_0 / (V_0 * DT))
 
-#def calculate_num_steps():
-#    return ...
+for i in range(num_steps):
+    take_time_step(particles)
+    E_kx.append(sum(0.5*p.m*p.v[0]**2 for p in particles))
+    E_ky.append(sum(0.5*p.m*p.v[1]**2 for p in particles))
 
-### YOUR CODE HERE ###
+t = np.arange(num_steps)
+plt.figure()
+plt.plot(t,E_kx,'k-',label = '$E_kx$')
+plt.plot(t,E_ky,'r-',label = '$E_ky$')
+plt.xlabel('tijdstappen')
+plt.ylabel('$E_k$')
+plt.legend(loc='upper left')
+plt.show()
 ```
 
 <!-- #region tags=[] -->
