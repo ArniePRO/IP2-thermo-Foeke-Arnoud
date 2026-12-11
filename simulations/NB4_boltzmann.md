@@ -362,15 +362,9 @@ Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de 
 ```
 
 ```python tags=["NB4_maxwell2d"]
-# Jouw antwoord
-
 particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
-
-plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
@@ -382,9 +376,24 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
+v_centraal = 0.5*(bins[:-1] + bins[1:])
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return a*v*np.exp(-0.5*a*v**2)
+
+val, cov = curve_fit(maxwell2d, v_centraal, norm_counts)
+a_fit = val[0]
+T = m/(*a_fit
+x_test = np.linspace(0,3,1000)
+y_fit = maxwell2d(x_test,a_fit)
+
+plt.figure()
+plt.xlabel('Speed')
+plt.ylabel('Count')
+plt.stairs(norm_counts, bins, fill='True')
+plt.plot(x_test,y_fit,'r--',label = 'fitfunctie')
+plt.legend(loc = 'upper right')
+plt.show()
 ```
 
 ```{exercise}
