@@ -507,8 +507,9 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-P_test = 1.66e-27*28*40*422.1**2/(2*(1.6e-9)**2)
+P_test = 1.66e-27*28*40*422.1**2/(2*(1.6e-8)**2)
 print(P_test/1e5)
+print('De waarde die we krijgen is ongeveer 0.6e-8, als je kijkt naar het gemiddelde van de grafiek komt dit goed overeen.')
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -521,11 +522,18 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+Doordat het nu 3d is moeten we A veranderen in V:
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{2}
+$$
+Echter is nu $\left< v_x^2 \right> = \left< v_y^2 \right> = \left< v_z^2 \right> $, dus $\left< v_x^2 \right> = \frac{1}{3} \left< v^2 \right>$
+Dit geeft: 
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3}
+$$
+
+$PV = Nk_bT$, dus $Nk_bT = fra
 ```
-
-
 ```{exercise}
 :label: ex-druktemp-12
 Push je werk naar GitHub, en merge een van de twee branches naar main. Ga je voor excellent? Doe dan eerst onderstaande opdracht ook.
