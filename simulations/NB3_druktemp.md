@@ -222,8 +222,10 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 
 ```python tags=["NB3_tempfun"]
 def temperature(particles) -> float:
-    temp = 0.0 
-    ### YOUR CODE HERE ###
+    temp = 0.0
+    for i in particles:
+        temp += i.m*(i.v@i.v)/(2*1.380649e-23)
+    temp = temp/len(particles) 
     return temp
 ```
 
@@ -239,20 +241,22 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 # ruimte voor uitwerking
 
 particles = []
-temperatures = np.zeros(100, dtype=float)
+temperatures = np.array([], dtype=float)
 times = np.linspace(1, 100, 100)
 
 create_particles(particles)
 for i in range(100):
     take_time_step(particles)
     # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures = np.append(temperatures,temperature(particles))
 
 plt.figure()
-plt.xlabel('Time')
-plt.ylabel('Temperature')
+plt.xlabel('Time (s)')
+plt.ylabel('Temperature (K)')
 # plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+temperatures = temperatures*28*1.66e-27*422.1**2
+times = times*DT*0.16e-9/(422.1*0.3*0.1)
+plt.plot(times,temperatures,'k.')
 plt.show()
 ```
 
@@ -327,7 +331,6 @@ def handle_walls(particles):
         left_right_collision(p)
         top_down_collision(p)
     pressure = (impulse_outward) / (4 * BOX_SIZE_0 * DT)  # omtrek volume is oppervlak (2D sim)
-
 ```
 
 <!-- #region tags=[] -->
@@ -344,19 +347,22 @@ Wat zou je als verklaring hiervoor geven?
 
 ```python tags=["NB3_plot_pres"]
 particles = []
-pressures = np.zeros(100, dtype=float)
+pressures = np.array([], dtype=float)
 times = np.linspace(1, 100, 100)
 
-### YOUR CODE HERE ###
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # vastleggen van druk per tijdstap
+    pressures = np.append(pressures,pressure)
 
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
-
 plt.plot(times, pressures, '-r')
-
 plt.show()
 
+#Antwoord 4: De druk is 0 tenzij er toevallig een botsing is met de wand. Je krijgt dus een vlakke lijn op 0 met scherpe pieken.
 ```
 
 <!-- #region tags=[] -->
@@ -376,8 +382,23 @@ Zet je initiële waarden weer terug.
 <!-- #endregion -->
 
 ```python tags=[]
-### YOUR CODE HERE ###
+particles = []
+#BOX_SIZE_0 = 10*np.sqrt(10)
+#N = 400
+pressures = np.array([], dtype=float)
+times = np.linspace(1, 100, 100)
 
+create_particles(particles)
+for i in range(100):
+    take_time_step(particles)
+    # vastleggen van druk per tijdstap
+    pressures = np.append(pressures,pressure)
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+plt.plot(times, pressures, '-r')
+plt.show()
 ```
 
 Een goedkoper alternatief bestaat uit het middelen van de druk over de tijd.
@@ -419,14 +440,21 @@ Kopieer nu je code voor de simulatie waarin je de druk als functie van de tijd h
 ```python
 particles = []
 N_steps = 500 
-pressures = np.zeros(N_steps, dtype=float)
-
+pressures = np.array([], dtype=float)
 times = np.linspace(1, N_steps, N_steps)
 
 create_particles(particles)
+for i in range(500):
+    take_time_step(particles)
+    # vastleggen van druk per tijdstap
+    pressures = np.append(pressures,pressure)
 
-### YOUR CODE HERE ###
-
+pressures = (pressures*1.66e-27*28*422.1/(1.6e-8*(0.1*0.16e-8)/422.1))/1e5
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [bar]')
+plt.plot(times, pressures, '-r')
+plt.show()
 ```
 
 Met de middeling kun je beter zien wat de gemiddelde waarde voor de druk in dit systeem is. Als dit voor jouw simulatie lastig is kan je de factor `alpha` aanpassen in de functie 'handle_walls`, zodat je over een langere periode het gemiddelde neemt. Hou daarbij wel rekening met de eis in [bovenstaande formule](int_norm)
@@ -437,7 +465,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Dit komt omdat we de druk hebben gedefiniëerd als $\frac{N}{m}$ terwijl de druk in de fietsband natuurlijk in 3d is dus $\frac{N}{m^2}$. Als je hypotetisch een diepte neemt van 1 nanometer en dus de box 3d maakt, zie je dat er wel 10 bar uitkomt.
 ```
 
 
@@ -449,7 +477,7 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+Dat er exponentieel in de naam zit is wel logisch, want je ziet de pieken steeds exponentieel omhoog en omlaag schieten.
 ```
 
 
@@ -479,7 +507,9 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+P_test = 1.66e-27*28*40*422.1**2/(2*(1.6e-8)**2)
+print(P_test/1e5)
+print('De waarde die we krijgen is ongeveer 0.6e-8, als je kijkt naar het gemiddelde van de grafiek komt dit goed overeen.')
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -492,11 +522,18 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 
 ```{solution} ex-druktemp9b
-Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+Doordat het nu 3d is moeten we A veranderen in V:
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{2}
+$$
+Echter is nu $\left< v_x^2 \right> = \left< v_y^2 \right> = \left< v_z^2 \right> $, dus $\left< v_x^2 \right> = \frac{1}{3} \left< v^2 \right>$
+Dit geeft: 
+$$
+    \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3}
+$$
+
+$PV = Nk_bT$, dus $Nk_bT = \frac{1}{3}Nm\left< v^2\right>$, dus $k_bT = \frac{1}{3}m\left< v^2\right>$
 ```
-
-
 ```{exercise}
 :label: ex-druktemp-12
 Push je werk naar GitHub, en merge een van de twee branches naar main. Ga je voor excellent? Doe dan eerst onderstaande opdracht ook.
