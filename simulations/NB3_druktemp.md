@@ -532,7 +532,7 @@ $$
     \left< P \right> = \frac{mN}{V} \frac{\left< v^2\right>}{3}
 $$
 
-$PV = Nk_bT$, dus $Nk_bT = fra
+$PV = Nk_bT$, dus $Nk_bT = \frac{1}{3}Nm\left< v^2\right>$, dus $k_bT = \frac{1}{3}m\left< v^2\right>$
 ```
 ```{exercise}
 :label: ex-druktemp-12
