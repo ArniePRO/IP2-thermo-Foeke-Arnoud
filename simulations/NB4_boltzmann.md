@@ -383,7 +383,10 @@ def maxwell2d(v,a):
 
 val, cov = curve_fit(maxwell2d, v_centraal, norm_counts)
 a_fit = val[0]
-T = m/(*a_fit
+a_unc = np.sqrt(cov[0,0])
+T = 4.81e-26/(1.38e-23*a_fit)
+T_unc = T*a_unc/a_fit
+print('De waarde van T is %.4f +- %.4f.'%(T,T_unc))
 x_test = np.linspace(0,3,1000)
 y_fit = maxwell2d(x_test,a_fit)
 
@@ -410,8 +413,4 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 - Splits het snelheidshistogram in twee kleuren: voor elke massa een aparte kleur.
 - Vind de juiste grootheid, zodat de twee histogrammen voor de verschillende massa's er hetzelfde uitzien en over elkaar vallen.
 - Bedenk zelf een interessante uitbreiding.
-```
-
-```python tags=["NB4_excellent"]
-
 ```
