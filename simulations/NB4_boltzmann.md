@@ -160,12 +160,13 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 ```
 
 ```python tags=["NB4_uniform_particles"]
-# jouw antwoord
-
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
+    for i in range(N):
+        vy = V_0       
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS, BOX_SIZE_0/2 - RADIUS, 2)
+        particles.append(ParticleClass(m=1.0, v=[0, vy], r=pos, R=RADIUS))
 ```
 
 
@@ -175,12 +176,25 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```
 
 ```python tags=["NB4_numsteps"]
-# Jouw antwoord
+E_kx = []
+E_ky = []
+particles = []
+create_uniform_particles(particles)
+num_steps = int(2 * BOX_SIZE_0 / (V_0 * DT))
 
-#def calculate_num_steps():
-#    return ...
+for i in range(num_steps):
+    take_time_step(particles)
+    E_kx.append(sum(0.5*p.m*p.v[0]**2 for p in particles))
+    E_ky.append(sum(0.5*p.m*p.v[1]**2 for p in particles))
 
-### YOUR CODE HERE ###
+t = np.arange(num_steps)
+plt.figure()
+plt.plot(t,E_kx,'k-',label = '$E_kx$')
+plt.plot(t,E_ky,'r-',label = '$E_ky$')
+plt.xlabel('tijdstappen')
+plt.ylabel('$E_k$')
+plt.legend(loc='upper left')
+plt.show()
 ```
 
 <!-- #region tags=[] -->
@@ -348,15 +362,9 @@ Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de 
 ```
 
 ```python tags=["NB4_maxwell2d"]
-# Jouw antwoord
-
 particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
-
-plt.figure()
-plt.xlabel('Speed')
-plt.ylabel('Count')
 
 create_uniform_particles(particles)
 
@@ -368,9 +376,27 @@ for i in range(5000):
         tot_counts += partial_counts
 
 norm_counts = tot_counts / 20
+v_centraal = 0.5*(bins[:-1] + bins[1:])
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return a*v*np.exp(-0.5*a*v**2)
+
+val, cov = curve_fit(maxwell2d, v_centraal, norm_counts)
+a_fit = val[0]
+a_unc = np.sqrt(cov[0,0])
+T = 4.81e-26/(1.38e-23*a_fit)
+T_unc = T*a_unc/a_fit
+print('De waarde van T is %.4f +- %.4f.'%(T,T_unc))
+x_test = np.linspace(0,3,1000)
+y_fit = maxwell2d(x_test,a_fit)
+
+plt.figure()
+plt.xlabel('Speed')
+plt.ylabel('Count')
+plt.stairs(norm_counts, bins, fill='True')
+plt.plot(x_test,y_fit,'r--',label = 'fitfunctie')
+plt.legend(loc = 'upper right')
+plt.show()
 ```
 
 ```{exercise}
@@ -387,8 +413,4 @@ We kunnen deze opdracht makkelijk uitbreiden door de deeltjes van verschillende 
 - Splits het snelheidshistogram in twee kleuren: voor elke massa een aparte kleur.
 - Vind de juiste grootheid, zodat de twee histogrammen voor de verschillende massa's er hetzelfde uitzien en over elkaar vallen.
 - Bedenk zelf een interessante uitbreiding.
-```
-
-```python tags=["NB4_excellent"]
-
 ```
