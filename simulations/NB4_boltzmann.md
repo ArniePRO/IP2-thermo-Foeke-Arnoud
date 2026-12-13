@@ -183,25 +183,30 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
 deeltjes = []
-create_particles(deeltjes)
-for i in range(N):
-    take_time_step(particles)
-    
-#def calculate_num_steps():
-#    return ...
-
-### YOUR CODE HERE ###
 kin_x = []
 kin_y = []
-for i in range(N):
-    for part in deeltjes:
-        kin_x = np.append(kin_x, part.m*part.v[0]/2)
-        kin_y = np.append(kin_y, part.m*part.v[1]/2)
+
+create_uniform_particles(particles)
+    
+def calculate_num_steps(particles):
+    for part in particles:
+        return int(np.ceil(BOX_SIZE_0/(DT * (part.v[1]**2+part.v[0]**2))))
+
+num_steps = calculate_num_steps(particles)
+
+for i in range(num_steps):
+    take_time_step(particles)
+    kin_x.append(0.5*sum(part.m*part.v[0]**2 for part in particles))
+    kin_y.append(0.5*sum(part.m*part.v[1]**2 for part in particles))
+
+tijd = np.arange(num_steps)
 
 plt.figure()
-plt.plot()
-plt.xlabel()
-plt.ylabel()
+plt.plot(tijd, kin_x, 'k-', label = "Ex")
+plt.plot(tijd, kin_y, 'r-', label = "Ey")
+plt.xlabel("Tijdstap")
+plt.ylabel("Energie")
+plt.legend()
 plt.show()
 ```
 
