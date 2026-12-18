@@ -205,7 +205,6 @@ def take_time_step(particles):
         p.update_position()
     handle_collisions(particles)
     handle_walls(particles)  
-
 ```
 
 ## Implementeren (symmetrische) zuiger
@@ -331,7 +330,9 @@ def left_right_collision(particle: ParticleClass):
         particle.v[0] = -particle.v[0]+2*v_piston
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
-        ### YOUR CODE HERE ###
+        particle.r[0] = -box_length/2 + particle.R
+        impulse_outward += np.abs(particle.m*(-particle.v[0]-2*v_piston)-particle.momentum[0])
+        particle.v[0] = -particle.v[0]-2*v_piston
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -360,15 +361,14 @@ for i in range(num_steps):
     temperatures[i] = temperature(particles)
 
 plt.figure()
-plt.xlabel('Volume')
-plt.ylabel('Temperature')
+plt.xlabel('Volume ($nm^2$)')
+plt.ylabel('Temperature ($K$)')
 
 temperatures = np.asarray(temperatures)
-
-### YOUR CODE HERE ###
+temperatures = temperatures*4.81e-20
 
 plt.plot(volumes, temperatures, '-r')
-
+plt.gca().invert_xaxis()
 plt.show()
 ```
 
@@ -396,10 +396,16 @@ create_particles(particles)     # resetten deeltjes
 
 for i in range(num_steps):
     take_time_step(particles)
-    # RUIMTE VOOR UITWERKING
-    ### YOUR CODE HERE ###
+    volumes[i] = box_length * box_height
+    pressures[i] = pressure
 
-# PLOT GRAFIEK
+plt.figure()
+plt.xlabel('Volume')
+plt.ylabel('Pressure')
+
+plt.plot(volumes, pressures, '-r')
+
+plt.show()
 ```
 
 Als je simulatie klopt heeft deze grafiek de vorm van een machtsfunctie met een negatieve exponent. 
@@ -412,10 +418,7 @@ _hint: dit is een experiment waarbij de wanden bewegen en de arbeid dus verander
 ```
 
 ```{solution} ex-arbeid-05
-Jouw antwoord hier...
-
-### YOUR CODE HERE ###
-
+Het proces is adiabatisch. De bewegende wanden verrichten arbeid op het gas, waardoor de deeltjes meer kinetische energie krijgen en de temperatuur stijgt. Hierdoor neemt de druk sterker toe dan wanneer de temperatuur constant zou blijven. Omdat de simulatie 2D is volgt uit de theorie een exponent van -2.
 ```
 
 Zoals al stond vermeld, zie je dat er een structureel verschil zit tussen de waarde die je verwacht en de waarde die je uit de fit krijgt. Dat komt doordat het model dat we hier hebben gebouwd niet voldoet aan de eisen voor een ideaal gas. Zoek op welke eisen er bij een ideaal gas horen en beantwoordt de volgende vraag:
@@ -426,15 +429,11 @@ Wat is de eis voor een ideaal gas waar onze simulatie niet aan voldoet? Wat zou 
 ```
 
 ```{solution} ex-arbeid-07
-Jouw antwoord hier...
-
-### YOUR CODE HERE ###
+Bij de simulatie is het volume van de deeltjes niet verwaarloosbaar ten opzichte van de ruimte. Dit is een belangrijke eis voor een ideaal gas. Je zou dit kunnen fixen door het volume van de ruimte heel groot te maken of de straal van de deeltjes heel klein.
 ```
 
 ```python
 # Ruimte voorverificatie als je dat wilt
-
-### YOUR CODE HERE ###
 ```
 
 ## Eerste hoofdwet
