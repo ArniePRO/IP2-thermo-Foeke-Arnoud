@@ -328,6 +328,7 @@ $$
 $$
 
 
+
 We kunnen beide zijden nu rustig integreren, zodat de oplossing wordt gegeven door:
 
 $$
@@ -397,7 +398,24 @@ for i in range(5000):
 norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
+    return a*v*np.exp(-0.5*a*v**2)
+val, cov = curve_fit(maxwell2d, v_centraal, norm_counts)
+a_fit = val[0]
+a_unc = np.sqrt(cov[0,0])
+T = 4.81e-26/(1.38e-23*a_fit)
+T_unc = T*a_unc/a_fit
+print('De waarde van T is %.4f +- %.4f.'%(T,T_unc))
+x_test = np.linspace(0,3,1000)
+y_fit = maxwell2d(x_test,a_fit)
+
+plt.figure()
+plt.xlabel('Speed')
+plt.ylabel('Count')
+plt.stairs(norm_counts, bins, fill='True')
+plt.plot(x_test,y_fit,'r--',label = 'fitfunctie')
+plt.legend(loc = 'upper right')
+plt.show()
+
 ```
 
 ```{exercise}
