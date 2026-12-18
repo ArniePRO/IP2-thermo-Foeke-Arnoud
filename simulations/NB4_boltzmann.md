@@ -399,6 +399,10 @@ norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
     return a*v*np.exp(-0.5*a*v**2)
+
+norm_counts = tot_counts / 20
+v_centraal = 0.5*(bins[:-1] + bins[1:])
+
 val, cov = curve_fit(maxwell2d, v_centraal, norm_counts)
 a_fit = val[0]
 a_unc = np.sqrt(cov[0,0])
